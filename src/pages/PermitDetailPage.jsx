@@ -8,19 +8,21 @@ import {
   CheckCircle2,
   ClipboardEdit,
   Clock,
+  Copy,
   Lock,
   MapPin,
   OctagonAlert,
   Printer,
   RotateCcw,
   ShieldCheck,
+  Trash2,
   Users,
   X,
   XCircle,
 } from 'lucide-react'
 import HazardBadge from '../components/HazardBadge'
 import StatusBadge from '../components/StatusBadge'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/appContextObject'
 import {
   ACTION_LABELS,
   detectAreaConflicts,
@@ -32,7 +34,8 @@ import {
 export default function PermitDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { permits, activeRoleId, transitionPermit, closePermit } = useApp()
+  const { permits, activeRoleId, transitionPermit, closePermit, deleteDraft } =
+    useApp()
 
   const permit = useMemo(
     () => permits.find((p) => p.id === id),
@@ -55,6 +58,9 @@ export default function PermitDetailPage() {
   const [passOpen, setPassOpen] = useState(false)
   const passCloseBtnRef = useRef(null)
 
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const deleteCancelBtnRef = useRef(null)
+
   const qrMatrix = useMemo(
     () => (permit ? generateVerificationMatrix(permit.id) : []),
     [permit]
@@ -67,17 +73,20 @@ export default function PermitDetailPage() {
       closureFirstInputRef.current?.focus()
     } else if (passOpen) {
       passCloseBtnRef.current?.focus()
+    } else if (deleteConfirmOpen) {
+      deleteCancelBtnRef.current?.focus()
     }
     const handleEsc = (e) => {
       if (e.key === 'Escape') {
         setReasonModal(null)
         setClosureModalOpen(false)
         setPassOpen(false)
+        setDeleteConfirmOpen(false)
       }
     }
     window.addEventListener('keydown', handleEsc)
     return () => window.removeEventListener('keydown', handleEsc)
-  }, [reasonModal, closureModalOpen, passOpen])
+  }, [reasonModal, closureModalOpen, passOpen, deleteConfirmOpen])
 
   if (!permit) {
     return (
@@ -305,6 +314,31 @@ export default function PermitDetailPage() {
               </button>
             )}
 
+          {activeRoleId === 'APPLICANT' && permit.status === 'DRAFT' && (
+            <button
+              type="button"
+              onClick={() => setDeleteConfirmOpen(true)}
+              className="btn-danger focus-ring"
+            >
+              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+              <span>Hapus Draft</span>
+            </button>
+          )}
+
+          {activeRoleId === 'APPLICANT' &&
+            ['CLOSED', 'REJECTED'].includes(permit.status) && (
+              <button
+                type="button"
+                onClick={() =>
+                  navigate('/permits/new', { state: { templatePermit: permit } })
+                }
+                className="btn-glass focus-ring"
+              >
+                <Copy className="w-4 h-4" strokeWidth={1.5} />
+                <span>Duplikat sebagai Baru</span>
+              </button>
+            )}
+
           {activeRoleId === 'APPLICANT' && permit.status === 'APPROVED_ACTIVE' && (
             <button
               type="button"
@@ -492,9 +526,14 @@ export default function PermitDetailPage() {
           {activeRoleId !== 'AUDITOR' &&
             !(
               (activeRoleId === 'APPLICANT' &&
-                ['DRAFT', 'REVISION_REQUIRED', 'SUSPENDED', 'APPROVED_ACTIVE'].includes(
-                  permit.status
-                )) ||
+                [
+                  'DRAFT',
+                  'REVISION_REQUIRED',
+                  'SUSPENDED',
+                  'APPROVED_ACTIVE',
+                  'CLOSED',
+                  'REJECTED',
+                ].includes(permit.status)) ||
               (activeRoleId === 'HSE' &&
                 ['PENDING_HSE', 'APPROVED_ACTIVE', 'SUSPENDED'].includes(
                   permit.status
@@ -973,6 +1012,51 @@ export default function PermitDetailPage() {
               >
                 <Printer className="w-4 h-4" strokeWidth={1.5} />
                 <span>Cetak / Simpan PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Draft Confirmation Modal */}
+      {deleteConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          onClick={() => setDeleteConfirmOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-elevated w-full max-w-sm rounded-3xl p-6 space-y-4"
+          >
+            <h2 id="delete-modal-title" className="text-lg font-semibold">
+              Hapus Draft {permit.id}?
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Draft izin kerja ini akan dihapus permanen dari penyimpanan lokal.
+            </p>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                ref={deleteCancelBtnRef}
+                type="button"
+                onClick={() => setDeleteConfirmOpen(false)}
+                className="btn-glass focus-ring"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteDraft(permit.id)
+                  setDeleteConfirmOpen(false)
+                  navigate('/')
+                }}
+                className="btn-danger focus-ring"
+              >
+                <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                <span>Ya, Hapus</span>
               </button>
             </div>
           </div>

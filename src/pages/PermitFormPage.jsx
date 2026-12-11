@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -10,7 +10,7 @@ import {
   Send,
 } from 'lucide-react'
 import HazardBadge from '../components/HazardBadge'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/appContextObject'
 import { HAZARD_CATEGORIES, ZONES } from '../data/seedData'
 import {
   buildDefaultChecklist,
@@ -30,6 +30,7 @@ function getDefaultTimes() {
 export default function PermitFormPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { permits, activeRole, createPermit, updateAndResubmitPermit } = useApp()
 
   const existing = useMemo(
@@ -37,6 +38,7 @@ export default function PermitFormPage() {
     [id, permits]
   )
   const isEditMode = Boolean(existing)
+  const templatePermit = !isEditMode ? location.state?.templatePermit : null
 
   const [step, setStep] = useState(1)
   const [errors, setErrors] = useState({})
@@ -59,6 +61,21 @@ export default function PermitFormPage() {
       }
     }
     const defaults = getDefaultTimes()
+    if (templatePermit) {
+      return {
+        title: templatePermit.title,
+        workOrderNo: '',
+        description: templatePermit.description,
+        hazardCategory: templatePermit.hazardCategory,
+        zoneId: templatePermit.zoneId,
+        applicantName: activeRole.actorName || templatePermit.applicantName,
+        teamCount: templatePermit.teamCount || 2,
+        startTime: defaults.startTime,
+        endTime: defaults.endTime,
+        safetyChecklist: buildDefaultChecklist(templatePermit.hazardCategory),
+        safetyDeclaration: false,
+      }
+    }
     return {
       title: '',
       workOrderNo: '',

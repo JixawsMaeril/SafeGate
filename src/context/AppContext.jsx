@@ -1,14 +1,13 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { INITIAL_PERMITS, ROLES, ZONES } from '../data/seedData'
 import { generatePermitId } from '../utils/permitUtils'
+import { AppContext } from './appContextObject'
 
 const STORAGE_KEYS = {
   PERMITS: 'safegate_ptw_permits_v2',
   ROLE: 'safegate_ptw_role_v1',
   THEME: 'safegate_ptw_theme_v1',
 }
-
-const AppContext = createContext(null)
 
 function loadPermits() {
   try {
@@ -271,6 +270,13 @@ export function AppProvider({ children }) {
     showToast(`Izin ${id} berhasil ditutup.`)
   }
 
+  const deleteDraft = (id) => {
+    const target = permits.find((p) => p.id === id)
+    if (!target || target.status !== 'DRAFT') return
+    setPermits((prev) => prev.filter((item) => item.id !== id))
+    showToast(`Draft ${id} berhasil dihapus.`, 'info')
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -286,16 +292,11 @@ export function AppProvider({ children }) {
         updateAndResubmitPermit,
         transitionPermit,
         closePermit,
+        deleteDraft,
         dismissToast: () => setToast(null),
       }}
     >
       {children}
     </AppContext.Provider>
   )
-}
-
-export function useApp() {
-  const ctx = useContext(AppContext)
-  if (!ctx) throw new Error('useApp harus digunakan di dalam AppProvider')
-  return ctx
 }

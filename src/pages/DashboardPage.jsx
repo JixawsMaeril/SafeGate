@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import HazardBadge from '../components/HazardBadge'
 import StatusBadge from '../components/StatusBadge'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/appContextObject'
 import { HAZARD_CATEGORIES, ZONES } from '../data/seedData'
 import {
   ACTION_LABELS,
@@ -33,7 +33,23 @@ export default function DashboardPage() {
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [hazardFilter, setHazardFilter] = useState('ALL')
   const [zoneFilter, setZoneFilter] = useState('ALL')
-  const [scopeFilter, setScopeFilter] = useState('ALL') // 'ALL' | 'ACTION_REQUIRED' | 'MY_SUBMISSIONS'
+  const [scopeState, setScopeState] = useState({
+    roleId: activeRoleId,
+    value: 'ALL',
+  })
+
+  const scopeFilter =
+    scopeState.roleId === activeRoleId ? scopeState.value : 'ALL'
+
+  const toggleScopeFilter = (nextValue) => {
+    setScopeState((prev) => {
+      const current = prev.roleId === activeRoleId ? prev.value : 'ALL'
+      return {
+        roleId: activeRoleId,
+        value: current === nextValue ? 'ALL' : nextValue,
+      }
+    })
+  }
 
   const myTaskCount = useMemo(
     () => countPendingTasksForRole(activeRoleId, permits),
@@ -328,11 +344,7 @@ export default function DashboardPage() {
             {activeRoleId !== 'AUDITOR' && (
               <button
                 type="button"
-                onClick={() =>
-                  setScopeFilter((prev) =>
-                    prev === 'ACTION_REQUIRED' ? 'ALL' : 'ACTION_REQUIRED'
-                  )
-                }
+                onClick={() => toggleScopeFilter('ACTION_REQUIRED')}
                 aria-pressed={scopeFilter === 'ACTION_REQUIRED'}
                 title="Tampilkan izin yang butuh tindakan peran aktif sekarang"
                 className={
@@ -349,11 +361,7 @@ export default function DashboardPage() {
             {activeRoleId === 'APPLICANT' && (
               <button
                 type="button"
-                onClick={() =>
-                  setScopeFilter((prev) =>
-                    prev === 'MY_SUBMISSIONS' ? 'ALL' : 'MY_SUBMISSIONS'
-                  )
-                }
+                onClick={() => toggleScopeFilter('MY_SUBMISSIONS')}
                 aria-pressed={scopeFilter === 'MY_SUBMISSIONS'}
                 title="Tampilkan seluruh izin atas nama pelaksana aktif"
                 className={
@@ -392,7 +400,7 @@ export default function DashboardPage() {
                 setStatusFilter('ALL')
                 setHazardFilter('ALL')
                 setZoneFilter('ALL')
-                setScopeFilter('ALL')
+                setScopeState({ roleId: activeRoleId, value: 'ALL' })
               }}
               className="btn-glass text-xs focus-ring"
             >

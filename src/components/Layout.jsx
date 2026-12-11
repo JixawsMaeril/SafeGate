@@ -10,7 +10,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/appContextObject'
 import { ROLES } from '../data/seedData'
 import { countPendingTasksForRole } from '../utils/permitUtils'
 import GuideModal from './GuideModal'
