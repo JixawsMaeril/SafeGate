@@ -8,7 +8,7 @@
 
 **Perguruan Tinggi:** Universitas Hasanuddin
 
-**Status proyek:** Dalam pengembangan (MVP fungsional siap uji)
+**Status proyek:** Fungsional lengkap (siap deploy & uji penjurian)
 
 ## 1. Ringkasan Proyek
 
@@ -28,17 +28,17 @@ Melalui persetujuan berjenjang (*multi-level approval*), checklist mitigasi baha
 
 | No. | Fitur | Peran pengguna | Keterangan |
 | --- | --- | --- | --- |
-| 1 | Quick Role Switcher & Panduan Uji | Semua peran (Demo) | Berpindah peran secara instan (`Pelaksana`, `Petugas K3`, `Manajer Area`, `Auditor`) tanpa login wall untuk memudahkan pengujian alur. |
-| 2 | Dashboard KPI, Filter & Zone Safety Matrix | Semua peran | Memantau jumlah izin aktif, antrean review, konflik zona fasilitas, serta menyaring data berdasarkan status, kategori bahaya, dan pencarian teks. |
-| 3 | Form Multi-Step PTW & Deteksi Konflik Zona | Pelaksana | Pengajuan 3 tahap dengan checklist K3 dinamis per jenis bahaya (*Hot Work*, *Work at Height*, *Electrical*, *Confined Space*) dan peringatan jadwal beririsan. |
-| 4 | Multi-Level Approval, Revisi, Tolak & Suspend | Petugas K3 (L1) & Manajer Area (L2) | Verifikasi bertahap, pengembalian berkas untuk revisi, penolakan, serta penghentian darurat (*suspend*) dengan catatan alasan wajib. |
-| 5 | Digital Safety Pass & Audit Trail | Semua peran | Kartu izin kerja resmi siap cetak (`window.print()`) dan riwayat kronologis perubahan status. |
+| 1 | Quick Role Switcher & Panduan Uji | Semua peran | Berpindah peran secara instan (`Pelaksana`, `Petugas K3`, `Manajer Area`, `Auditor`) tanpa login wall, lengkap dengan toggle *Light Frost* / *Dark Obsidian*. |
+| 2 | Dashboard KPI, Filter & Zone Safety Matrix | Semua peran | Memantau izin aktif, antrean review, konflik zona fasilitas, filter `Perlu Tindakan` / `Pengajuan Saya`, pencarian teks, dan **Ekspor CSV**. |
+| 3 | Form Multi-Step PTW & Deteksi Konflik Zona | Pelaksana | Pengajuan 3 tahap dengan checklist K3 dinamis per jenis bahaya (*Hot Work*, *Work at Height*, *Electrical*, *Confined Space*), *Safety Declaration*, simpan/hapus draft, dan peringatan jadwal beririsan. |
+| 4 | Multi-Level Approval, Revisi, Tolak & Pemulihan Suspend | Petugas K3 (L1) & Manajer Area (L2) | Verifikasi bertahap, permintaan revisi, penolakan, penghentian darurat (*suspend*), serta pengaktifan kembali dengan catatan alasan wajib. |
+| 5 | Digital Safety Pass, Duplikat & Audit Trail | Semua peran | Kartu izin kerja siap cetak (`window.print()`) dengan QR matriks verifikasi, duplikat izin selesai/ditolak sebagai baru, dan panel **Log Audit Global** untuk Auditor. |
 
 ## 4. Teknologi yang Digunakan
 
 - **Teknologi frontend:** React 19, Vite, JavaScript (JSX), Tailwind CSS v4, React Router DOM, Lucide React.
 - **Sumber data:** Data simulasi JSON lokal (`src/data/seedData.js`) dengan persistensi di `localStorage` dan tombol **Reset Demo**.
-- **Hosting:** [Vercel / Netlify — diisi setelah deploy]
+- **Hosting:** Vercel (`https://safegate-beta.vercel.app`, dengan SPA routing via `vercel.json`)
 
 ## 5. Alur Pengguna
 
@@ -52,8 +52,9 @@ Melalui persetujuan berjenjang (*multi-level approval*), checklist mitigasi baha
 Persyaratan sistem: **Node.js v20+** dan **npm v10+**.
 
 ```bash
-# 1. Masuk ke direktori proyek
-cd safegate-ptw
+# 1. Clone repository dan masuk ke direktori proyek
+git clone https://github.com/JixawsMaeril/SafeGate.git
+cd SafeGate
 
 # 2. Instal dependensi
 npm install
@@ -61,7 +62,8 @@ npm install
 # 3. Jalankan server pengembangan lokal
 npm run dev
 
-# 4. Build versi produksi
+# 4. Pemeriksaan lint dan build produksi
+npm run lint
 npm run build
 ```
 
@@ -71,16 +73,16 @@ npm run build
 
 | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
 | --- | --- | --- | --- |
-| Buka menu utama & filter zona | Dashboard KPI, Zone Matrix, dan daftar izin tampil | Terverifikasi pada build awal | Lulus |
-| Coba fitur utama (Ajukan → K3 → Manajer → Tutup) | Status berpindah sesuai state machine & tercatat di Audit Trail | Siap diuji di browser | [Lulus/Belum] |
-| Navigasi papan ketik | Fokus elemen terlihat (`focus-visible`) dan modal tertutup via `Esc` | Diimplementasikan | [Lulus/Belum] |
-| Tampilan mobile | Tabel otomatis menjadi card list responsif di layar kecil | Diimplementasikan | [Lulus/Belum] |
+| Buka menu utama & filter zona | Dashboard KPI, Zone Matrix, dan daftar izin tampil | Terverifikasi tampil & filter zona/peran berjalan | Lulus |
+| Coba fitur utama (Ajukan → K3 → Manajer → Tutup) | Status berpindah sesuai state machine & tercatat di Audit Trail | Terverifikasi pada build & uji alur lokal | Lulus |
+| Navigasi papan ketik | Fokus elemen terlihat (`focus-visible`) dan modal tertutup via `Esc` | Terverifikasi `Tab` focus ring & `Esc` tutup modal | Lulus |
+| Tampilan mobile | Tabel otomatis menjadi card list responsif di layar kecil | Terverifikasi responsif di HP dan tanpa 404 saat reload rute di Vercel | Lulus |
 
 ## 8. Tautan Karya
 
-- **Website yang sudah di-deploy:** [https://...]
-- **Repository source code:** [https://github.com/...]
-- **Video demo (maksimal 3 menit):** [https://...]
+- **Website yang sudah di-deploy:** https://safegate-beta.vercel.app
+- **Repository source code:** https://github.com/JixawsMaeril/SafeGate
+- **Video demo (maksimal 3 menit):** [https://... — diisi setelah unggah]
 - **Dokumen ringkasan PDF (3 sampai 5 halaman):** [Tautan atau nama file]
 
 ## 9. Akun Demonstrasi untuk Juri
@@ -89,8 +91,8 @@ Aplikasi ini tidak memerlukan login atau kredensial privat. Dewan juri dapat lan
 
 ## 10. Tim Pengembang
 
-- [Nama Ketua Tim]
-- [Nama Anggota 2]
+- Moh. Alhaji Putra Lede
+- Nadiya Nurul Fadhilah
 
 ## 11. Lisensi dan Atribusi
 
