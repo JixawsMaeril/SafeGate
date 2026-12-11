@@ -106,7 +106,7 @@ export default function DashboardPage() {
         value: attention,
         Icon: AlertTriangle,
         tone: 'text-amber-600 dark:text-amber-400',
-        filterStatus: 'REVISION_REQUIRED',
+        filterStatus: 'ATTENTION',
       },
     ]
   }, [permits])
@@ -128,7 +128,13 @@ export default function DashboardPage() {
       ) {
         return false
       }
-      if (statusFilter !== 'ALL' && p.status !== statusFilter) return false
+      if (statusFilter === 'ATTENTION') {
+        if (p.status !== 'REVISION_REQUIRED' && p.status !== 'SUSPENDED') {
+          return false
+        }
+      } else if (statusFilter !== 'ALL' && p.status !== statusFilter) {
+        return false
+      }
       if (hazardFilter !== 'ALL' && p.hazardCategory !== hazardFilter)
         return false
       if (zoneFilter !== 'ALL' && p.zoneId !== zoneFilter) return false
@@ -309,6 +315,9 @@ export default function DashboardPage() {
             >
               <option value="ALL" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                 Semua Status
+              </option>
+              <option value="ATTENTION" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+                Revisi / Suspend
               </option>
               {Object.entries(STATUS_META).map(([key, meta]) => (
                 <option
