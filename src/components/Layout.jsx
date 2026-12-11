@@ -189,9 +189,9 @@ export default function Layout({ children }) {
               {pendingCount > 0 && (
                 <span
                   className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-600/18 text-blue-700 dark:text-blue-300 border border-blue-500/35 whitespace-nowrap"
-                  title="Izin yang menunggu aksi peran aktif"
+                  title="Berkas yang membutuhkan tindakan peran aktif"
                 >
-                  {pendingCount} Tugas
+                  {pendingCount} Perlu Aksi
                 </span>
               )}
             </div>

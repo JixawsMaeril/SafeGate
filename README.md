@@ -4,9 +4,9 @@
 
 **Kategori:** B — Organizational Management & Governance
 
-**Tim:** [Nama Tim]
+**Tim:** selamat kkn endeye
 
-**Perguruan Tinggi:** [Nama Perguruan Tinggi]
+**Perguruan Tinggi:** Universitas Hasanuddin
 
 **Status proyek:** Dalam pengembangan (MVP fungsional siap uji)
 

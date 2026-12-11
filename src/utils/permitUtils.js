@@ -116,19 +116,91 @@ export function buildDefaultChecklist(hazardCategory) {
   return category.checklist.map((item) => ({ ...item, checked: false }))
 }
 
-export function countPendingTasksForRole(roleId, permits) {
-  if (roleId === 'HSE') {
-    return permits.filter((p) => p.status === 'PENDING_HSE').length
-  }
-  if (roleId === 'MANAGER') {
-    return permits.filter((p) => p.status === 'PENDING_MANAGER').length
-  }
+export function isTaskForRole(roleId, permit) {
+  if (!permit) return false
+  if (roleId === 'HSE') return permit.status === 'PENDING_HSE'
+  if (roleId === 'MANAGER') return permit.status === 'PENDING_MANAGER'
   if (roleId === 'APPLICANT') {
-    return permits.filter(
-      (p) => p.status === 'REVISION_REQUIRED' || p.status === 'DRAFT'
-    ).length
+    return ['DRAFT', 'REVISION_REQUIRED', 'SUSPENDED'].includes(permit.status)
   }
-  return 0
+  return false
+}
+
+export function countPendingTasksForRole(roleId, permits) {
+  return permits.filter((p) => isTaskForRole(roleId, p)).length
+}
+
+function escapeCsvCell(value) {
+  const str = String(value ?? '')
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`
+  }
+  return str
+}
+
+export function exportPermitsToCsv(permits) {
+  const headers = [
+    'Kode PTW',
+    'No Work Order',
+    'Judul Pekerjaan',
+    'Kategori Bahaya',
+    'Zona Kerja',
+    'Pelaksana',
+    'Jumlah Pekerja',
+    'Waktu Mulai',
+    'Waktu Selesai',
+    'Status',
+    'Verifikator K3',
+    'Manajer Area',
+  ]
+
+  const rows = permits.map((p) => [
+    p.id,
+    p.workOrderNo || '-',
+    p.title,
+    HAZARD_CATEGORIES[p.hazardCategory]?.label || p.hazardCategory,
+    p.zoneName,
+    p.applicantName,
+    p.teamCount,
+    p.startTime,
+    p.endTime,
+    STATUS_META[p.status]?.label || p.status,
+    p.hseReviewer || '-',
+    p.managerApprover || '-',
+  ])
+
+  const csvContent =
+    '\uFEFF' +
+    [headers, ...rows]
+      .map((row) => row.map(escapeCsvCell).join(','))
+      .join('\r\n')
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  const dateStamp = new Date().toISOString().slice(0, 10)
+  link.href = url
+  link.download = `safegate-ptw-laporan-${dateStamp}.csv`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+export function getRecentAuditLogs(permits, limit = 8) {
+  return permits
+    .flatMap((permit) =>
+      (permit.auditTrail || []).map((log) => ({
+        ...log,
+        permitId: permit.id,
+        permitTitle: permit.title,
+      }))
+    )
+    .sort(
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    )
+    .slice(0, limit)
 }
 
 export function generateVerificationMatrix(seedText, size = 9) {

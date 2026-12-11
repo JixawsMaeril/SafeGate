@@ -5,27 +5,53 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Download,
+  ListChecks,
   MapPin,
   Search,
   ShieldCheck,
-  Users,
+  User,
 } from 'lucide-react'
 import HazardBadge from '../components/HazardBadge'
 import StatusBadge from '../components/StatusBadge'
 import { useApp } from '../context/AppContext'
 import { HAZARD_CATEGORIES, ZONES } from '../data/seedData'
 import {
+  ACTION_LABELS,
   STATUS_META,
+  countPendingTasksForRole,
   detectAreaConflicts,
+  exportPermitsToCsv,
   formatDateTimeID,
+  getRecentAuditLogs,
+  isTaskForRole,
 } from '../utils/permitUtils'
 
 export default function DashboardPage() {
-  const { permits } = useApp()
+  const { permits, activeRole, activeRoleId } = useApp()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [hazardFilter, setHazardFilter] = useState('ALL')
   const [zoneFilter, setZoneFilter] = useState('ALL')
+  const [scopeFilter, setScopeFilter] = useState('ALL') // 'ALL' | 'ACTION_REQUIRED' | 'MY_SUBMISSIONS'
+
+  const myTaskCount = useMemo(
+    () => countPendingTasksForRole(activeRoleId, permits),
+    [activeRoleId, permits]
+  )
+
+  const mySubmissionsCount = useMemo(
+    () =>
+      activeRoleId === 'APPLICANT'
+        ? permits.filter((p) => p.applicantName === activeRole.actorName).length
+        : 0,
+    [activeRoleId, activeRole.actorName, permits]
+  )
+
+  const recentAuditLogs = useMemo(
+    () => (activeRoleId === 'AUDITOR' ? getRecentAuditLogs(permits, 8) : []),
+    [activeRoleId, permits]
+  )
 
   const kpis = useMemo(() => {
     const active = permits.filter((p) => p.status === 'APPROVED_ACTIVE').length
@@ -72,6 +98,20 @@ export default function DashboardPage() {
   const filteredPermits = useMemo(() => {
     const q = search.trim().toLowerCase()
     return permits.filter((p) => {
+      if (
+        scopeFilter === 'ACTION_REQUIRED' &&
+        activeRoleId !== 'AUDITOR' &&
+        !isTaskForRole(activeRoleId, p)
+      ) {
+        return false
+      }
+      if (
+        scopeFilter === 'MY_SUBMISSIONS' &&
+        activeRoleId === 'APPLICANT' &&
+        p.applicantName !== activeRole.actorName
+      ) {
+        return false
+      }
       if (statusFilter !== 'ALL' && p.status !== statusFilter) return false
       if (hazardFilter !== 'ALL' && p.hazardCategory !== hazardFilter)
         return false
@@ -84,7 +124,16 @@ export default function DashboardPage() {
         p.zoneName.toLowerCase().includes(q)
       )
     })
-  }, [permits, search, statusFilter, hazardFilter, zoneFilter])
+  }, [
+    permits,
+    search,
+    statusFilter,
+    hazardFilter,
+    zoneFilter,
+    scopeFilter,
+    activeRoleId,
+    activeRole.actorName,
+  ])
 
   const zoneSummary = useMemo(() => {
     return ZONES.map((zone) => {
@@ -275,6 +324,59 @@ export default function DashboardPage() {
                 </option>
               ))}
             </select>
+
+            {activeRoleId !== 'AUDITOR' && (
+              <button
+                type="button"
+                onClick={() =>
+                  setScopeFilter((prev) =>
+                    prev === 'ACTION_REQUIRED' ? 'ALL' : 'ACTION_REQUIRED'
+                  )
+                }
+                aria-pressed={scopeFilter === 'ACTION_REQUIRED'}
+                title="Tampilkan izin yang butuh tindakan peran aktif sekarang"
+                className={
+                  scopeFilter === 'ACTION_REQUIRED'
+                    ? 'btn-primary text-xs focus-ring'
+                    : 'btn-glass text-xs focus-ring'
+                }
+              >
+                <ListChecks className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Perlu Tindakan ({myTaskCount})</span>
+              </button>
+            )}
+
+            {activeRoleId === 'APPLICANT' && (
+              <button
+                type="button"
+                onClick={() =>
+                  setScopeFilter((prev) =>
+                    prev === 'MY_SUBMISSIONS' ? 'ALL' : 'MY_SUBMISSIONS'
+                  )
+                }
+                aria-pressed={scopeFilter === 'MY_SUBMISSIONS'}
+                title="Tampilkan seluruh izin atas nama pelaksana aktif"
+                className={
+                  scopeFilter === 'MY_SUBMISSIONS'
+                    ? 'btn-primary text-xs focus-ring'
+                    : 'btn-glass text-xs focus-ring'
+                }
+              >
+                <User className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Pengajuan Saya ({mySubmissionsCount})</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => exportPermitsToCsv(filteredPermits)}
+              disabled={filteredPermits.length === 0}
+              className="btn-glass text-xs focus-ring"
+              title="Unduh laporan izin kerja terfilter (.csv)"
+            >
+              <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Ekspor CSV</span>
+            </button>
           </div>
         </div>
 
@@ -290,6 +392,7 @@ export default function DashboardPage() {
                 setStatusFilter('ALL')
                 setHazardFilter('ALL')
                 setZoneFilter('ALL')
+                setScopeFilter('ALL')
               }}
               className="btn-glass text-xs focus-ring"
             >
@@ -349,8 +452,8 @@ export default function DashboardPage() {
                         </td>
                         <td className="py-3 pr-4 align-top text-xs text-slate-600 dark:text-slate-300">
                           <p className="font-medium text-slate-800 dark:text-slate-200 inline-flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-                            {permit.applicantName} ({permit.teamCount})
+                            <User className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
+                            {permit.applicantName}
                           </p>
                           <p className="mt-0.5 text-slate-500 dark:text-slate-400">
                             {formatDateTimeID(permit.startTime)}
@@ -429,6 +532,42 @@ export default function DashboardPage() {
           </>
         )}
       </section>
+
+      {/* Auditor Global Audit Log Feed */}
+      {activeRoleId === 'AUDITOR' && (
+        <section className="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm sm:text-base font-medium">
+              Log Audit Global Terbaru ({recentAuditLogs.length})
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {recentAuditLogs.map((log) => (
+              <Link
+                key={log.id}
+                to={`/permits/${log.permitId}`}
+                className="glass-subtle rounded-2xl p-3.5 space-y-1 hover:bg-white/55 dark:hover:bg-slate-800/70 transition-colors focus-ring"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-mono font-medium text-blue-600 dark:text-blue-400">
+                    {log.permitId}
+                  </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {formatDateTimeID(log.timestamp)}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold">
+                  {ACTION_LABELS[log.action] || log.action} — {log.actorName} ({log.actorRole})
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                  {log.comment}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
