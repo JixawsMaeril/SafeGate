@@ -6,45 +6,80 @@
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
+    /* Richer cool slate-mist canvas so frosted white glass visibly refracts behind cards */
     --canvas-bg:
-      radial-gradient(circle at 12% 16%, rgba(147, 197, 253, 0.42), transparent 44%),
-      radial-gradient(circle at 86% 82%, rgba(186, 230, 253, 0.46), transparent 48%),
-      linear-gradient(135deg, #dbe4f0 0%, #e9f0f7 52%, #cedae8 100%);
+      radial-gradient(ellipse 75% 60% at 10% 10%, rgba(125, 168, 224, 0.55), transparent 58%),
+      radial-gradient(ellipse 70% 60% at 90% 85%, rgba(96, 152, 218, 0.45), transparent 58%),
+      linear-gradient(145deg, #b5c7de 0%, #d3dfee 48%, #9fb6d3 100%);
 
-    --glass-bg: rgba(255, 255, 255, 0.50);
-    --glass-bg-hover: rgba(255, 255, 255, 0.68);
-    --glass-border: rgba(255, 255, 255, 0.74);
+    /* Balanced frosted light glass: visibly translucent over slate-blue waves, crisp text */
+    --glass-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.54) 0%,
+      rgba(244, 248, 255, 0.30) 52%,
+      rgba(255, 255, 255, 0.44) 100%
+    );
+    --glass-bg-hover: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.66) 0%,
+      rgba(248, 251, 255, 0.42) 52%,
+      rgba(255, 255, 255, 0.56) 100%
+    );
+    --glass-border: rgba(255, 255, 255, 0.68);
     --glass-highlight: rgba(255, 255, 255, 0.88);
-    --glass-shadow: 0 12px 32px -8px rgba(30, 58, 95, 0.10);
+    --glass-shadow:
+      0 14px 34px -8px rgba(23, 46, 78, 0.16),
+      0 4px 12px -2px rgba(23, 46, 78, 0.07);
 
-    --glass-elevated-bg: rgba(255, 255, 255, 0.78);
-    --glass-elevated-border: rgba(255, 255, 255, 0.90);
+    --glass-elevated-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(245, 249, 255, 0.48) 100%
+    );
+    --glass-elevated-border: rgba(255, 255, 255, 0.82);
 
-    --glass-subtle-bg: rgba(255, 255, 255, 0.36);
-    --glass-subtle-border: rgba(148, 163, 184, 0.34);
+    --glass-subtle-bg: rgba(255, 255, 255, 0.32);
+    --glass-subtle-border: rgba(255, 255, 255, 0.52);
 
     --text-primary: #0f172a;
-    --text-secondary: #334155;
-    --text-muted: #64748b;
+    --text-secondary: #1e293b;
+    --text-muted: #475569;
   }
 
   .dark {
     --canvas-bg:
-      radial-gradient(circle at 14% 16%, rgba(37, 99, 235, 0.18), transparent 44%),
-      radial-gradient(circle at 86% 84%, rgba(56, 189, 248, 0.11), transparent 48%),
-      linear-gradient(135deg, #080d14 0%, #0f1826 52%, #070b11 100%);
+      radial-gradient(ellipse 75% 55% at 12% 14%, rgba(56, 130, 246, 0.34), transparent 58%),
+      radial-gradient(ellipse 70% 55% at 88% 82%, rgba(14, 165, 233, 0.24), transparent 58%),
+      linear-gradient(145deg, #050911 0%, #0d1726 50%, #04070d 100%);
 
-    --glass-bg: rgba(18, 27, 42, 0.58);
-    --glass-bg-hover: rgba(26, 39, 60, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.10);
-    --glass-highlight: rgba(255, 255, 255, 0.14);
-    --glass-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.55);
+    /* Balanced smoked obsidian glass: frosted refraction visible over glowing waves */
+    --glass-bg: linear-gradient(
+      135deg,
+      rgba(32, 48, 76, 0.54) 0%,
+      rgba(14, 22, 38, 0.38) 52%,
+      rgba(22, 36, 58, 0.48) 100%
+    );
+    --glass-bg-hover: linear-gradient(
+      135deg,
+      rgba(42, 62, 96, 0.64) 0%,
+      rgba(20, 31, 52, 0.50) 52%,
+      rgba(30, 47, 74, 0.58) 100%
+    );
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-highlight: rgba(255, 255, 255, 0.24);
+    --glass-shadow:
+      0 20px 44px -10px rgba(0, 0, 0, 0.68),
+      0 6px 16px -4px rgba(0, 0, 0, 0.38);
 
-    --glass-elevated-bg: rgba(20, 31, 49, 0.82);
-    --glass-elevated-border: rgba(255, 255, 255, 0.16);
+    --glass-elevated-bg: linear-gradient(
+      135deg,
+      rgba(28, 42, 68, 0.70) 0%,
+      rgba(13, 21, 36, 0.58) 100%
+    );
+    --glass-elevated-border: rgba(255, 255, 255, 0.22);
 
-    --glass-subtle-bg: rgba(12, 19, 31, 0.54);
-    --glass-subtle-border: rgba(255, 255, 255, 0.11);
+    --glass-subtle-bg: rgba(15, 25, 42, 0.42);
+    --glass-subtle-border: rgba(255, 255, 255, 0.13);
 
     --text-primary: #f1f5f9;
     --text-secondary: #cbd5e1;
@@ -75,38 +110,40 @@
 
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow), inset 0 1px 1px var(--glass-highlight);
 }
 
 .glass-card-interactive {
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: var(--glass-shadow), inset 0 1px 1px var(--glass-highlight);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .glass-card-interactive:hover {
   background: var(--glass-bg-hover);
+  border-color: var(--glass-elevated-border);
 }
 
 .glass-elevated {
   background: var(--glass-elevated-bg);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid var(--glass-elevated-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow), inset 0 1px 1px var(--glass-highlight);
 }
 
 .glass-subtle {
   background: var(--glass-subtle-bg);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--glass-subtle-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .focus-ring {
@@ -114,18 +151,19 @@
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-white bg-blue-600/90 hover:bg-blue-600 dark:bg-blue-500/90 dark:hover:bg-blue-500 shadow-lg shadow-blue-600/20 backdrop-blur-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 min-h-[38px] px-4 py-2 rounded-xl text-sm font-medium text-white bg-blue-600/90 hover:bg-blue-600 dark:bg-blue-500/90 dark:hover:bg-blue-500 shadow-lg shadow-blue-600/25 backdrop-blur-md border border-white/25 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .btn-glass {
   background: var(--glass-subtle-bg);
   border: 1px solid var(--glass-subtle-border);
   backdrop-filter: blur(12px);
-  @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer hover:bg-white/60 dark:hover:bg-slate-800/70 disabled:opacity-50 disabled:cursor-not-allowed;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  @apply inline-flex items-center justify-center gap-2 min-h-[38px] px-3.5 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer hover:bg-white/55 dark:hover:bg-slate-800/65 disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .btn-danger {
-  @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 backdrop-blur-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 min-h-[38px] px-3.5 py-2 rounded-xl text-sm font-medium bg-rose-500/18 text-rose-700 dark:text-rose-300 border border-rose-500/35 hover:bg-rose-500/28 backdrop-blur-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {

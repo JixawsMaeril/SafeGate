@@ -12,6 +12,7 @@ import {
   MapPin,
   OctagonAlert,
   Printer,
+  RotateCcw,
   ShieldCheck,
   Users,
   X,
@@ -24,6 +25,7 @@ import {
   ACTION_LABELS,
   detectAreaConflicts,
   formatDateTimeID,
+  generateVerificationMatrix,
   isPermitExpired,
 } from '../utils/permitUtils'
 
@@ -48,12 +50,23 @@ export default function PermitDetailPage() {
     lotoRemoved: true,
     notes: '',
   })
+  const closureFirstInputRef = useRef(null)
 
   const [passOpen, setPassOpen] = useState(false)
+  const passCloseBtnRef = useRef(null)
+
+  const qrMatrix = useMemo(
+    () => (permit ? generateVerificationMatrix(permit.id) : []),
+    [permit]
+  )
 
   useEffect(() => {
     if (reasonModal) {
       reasonInputRef.current?.focus()
+    } else if (closureModalOpen) {
+      closureFirstInputRef.current?.focus()
+    } else if (passOpen) {
+      passCloseBtnRef.current?.focus()
     }
     const handleEsc = (e) => {
       if (e.key === 'Escape') {
@@ -64,7 +77,7 @@ export default function PermitDetailPage() {
     }
     window.addEventListener('keydown', handleEsc)
     return () => window.removeEventListener('keydown', handleEsc)
-  }, [reasonModal])
+  }, [reasonModal, closureModalOpen, passOpen])
 
   if (!permit) {
     return (
@@ -275,19 +288,13 @@ export default function PermitDetailPage() {
       </section>
 
       {/* Role-Based Action Panel */}
-      <section className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 no-print">
-        <div>
-          <h2 className="text-base font-medium">Panel Tindakan Persetujuan</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Tombol aksi menyesuaikan wewenang peran aktif dan status berkas saat
-            ini.
-          </p>
-        </div>
+      <section className="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+        <h2 className="text-sm sm:text-base font-medium">Tindakan Persetujuan</h2>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* APPLICANT Actions */}
           {activeRoleId === 'APPLICANT' &&
-            (permit.status === 'DRAFT' || permit.status === 'REVISION_REQUIRED') && (
+            ['DRAFT', 'REVISION_REQUIRED', 'SUSPENDED'].includes(permit.status) && (
               <button
                 type="button"
                 onClick={() => navigate(`/permits/${permit.id}/edit`)}
@@ -436,12 +443,81 @@ export default function PermitDetailPage() {
               </button>
             )}
 
+          {/* Recovery Actions for SUSPENDED Permit (HSE / MANAGER) */}
+          {(activeRoleId === 'HSE' || activeRoleId === 'MANAGER') &&
+            permit.status === 'SUSPENDED' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openReasonModal({
+                      action: 'REINSTATED',
+                      toStatus: 'APPROVED_ACTIVE',
+                      title: 'Aktifkan Kembali Izin Kerja',
+                      placeholder:
+                        'Jelaskan hasil inspeksi lapangan bahwa kondisi sudah aman untuk melanjutkan pekerjaan...',
+                    })
+                  }
+                  className="btn-primary focus-ring"
+                >
+                  <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Aktifkan Kembali</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openReasonModal({
+                      action: 'REJECTED',
+                      toStatus: 'REJECTED',
+                      title: 'Tolak Permanen Izin Kerja',
+                      placeholder:
+                        'Tuliskan alasan kenapa pekerjaan tidak dapat dilanjutkan kembali...',
+                    })
+                  }
+                  className="btn-danger focus-ring"
+                >
+                  <XCircle className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Tolak Permanen</span>
+                </button>
+              </>
+            )}
+
           {activeRoleId === 'AUDITOR' && (
             <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
               Mode Auditor hanya dapat memantau (read-only).
             </span>
           )}
+
+          {activeRoleId !== 'AUDITOR' &&
+            !(
+              (activeRoleId === 'APPLICANT' &&
+                ['DRAFT', 'REVISION_REQUIRED', 'SUSPENDED', 'APPROVED_ACTIVE'].includes(
+                  permit.status
+                )) ||
+              (activeRoleId === 'HSE' &&
+                ['PENDING_HSE', 'APPROVED_ACTIVE', 'SUSPENDED'].includes(
+                  permit.status
+                )) ||
+              (activeRoleId === 'MANAGER' &&
+                ['PENDING_MANAGER', 'APPROVED_ACTIVE', 'SUSPENDED'].includes(
+                  permit.status
+                ))
+            ) && (
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {permit.status === 'PENDING_HSE' &&
+                  'Menunggu verifikasi Level 1 oleh Petugas K3 (HSE).'}
+                {permit.status === 'PENDING_MANAGER' &&
+                  'Menunggu persetujuan final Level 2 oleh Manajer Area.'}
+                {permit.status === 'APPROVED_ACTIVE' &&
+                  'Izin sedang aktif. Penutupan dilakukan oleh Pelaksana.'}
+                {(permit.status === 'DRAFT' ||
+                  permit.status === 'REVISION_REQUIRED') &&
+                  'Menunggu pembaruan berkas oleh Pelaksana.'}
+                {(permit.status === 'CLOSED' || permit.status === 'REJECTED') &&
+                  'Berkas telah berstatus final.'}
+              </span>
+            )}
         </div>
       </section>
 
@@ -516,18 +592,51 @@ export default function PermitDetailPage() {
               ))}
             </ul>
           </div>
+
+          {permit.status === 'CLOSED' && permit.closureChecklist && (
+            <div className="space-y-2.5 pt-2 border-t border-slate-300/35 dark:border-white/10">
+              <h3 className="text-sm font-medium">
+                Verifikasi Penutupan Pekerjaan
+              </h3>
+              <div className="glass-subtle rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+                <p className="flex items-center gap-2">
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 ${
+                      permit.closureChecklist.areaClean
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-400'
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                  <span>Area kerja bersih &amp; bebas sisa material</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 ${
+                      permit.closureChecklist.lotoRemoved
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-400'
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                  <span>Alat kerja, barikade, &amp; LOTO telah dinormalkan</span>
+                </p>
+                {permit.closureChecklist.notes && (
+                  <p className="text-xs text-slate-600 dark:text-slate-300 pt-1">
+                    <strong>Catatan Pasca-Kerja:</strong>{' '}
+                    {permit.closureChecklist.notes}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Audit Trail */}
         <section className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-medium">
-              Jejak Audit (Audit Trail)
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Riwayat kronologis setiap keputusan &amp; perubahan status.
-            </p>
-          </div>
+          <h2 className="text-base sm:text-lg font-medium">
+            Jejak Audit (Audit Trail)
+          </h2>
 
           <ol className="space-y-3 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-px before:bg-slate-300/60 dark:before:bg-white/15">
             {permit.auditTrail.map((log) => (
@@ -651,6 +760,7 @@ export default function PermitDetailPage() {
             <div className="space-y-2.5 text-sm">
               <label className="glass-subtle rounded-xl p-3 flex items-center gap-2.5 cursor-pointer">
                 <input
+                  ref={closureFirstInputRef}
                   type="checkbox"
                   checked={closureForm.areaClean}
                   onChange={(e) =>
@@ -737,6 +847,7 @@ export default function PermitDetailPage() {
                 </h2>
               </div>
               <button
+                ref={passCloseBtnRef}
                 type="button"
                 onClick={() => setPassOpen(false)}
                 aria-label="Tutup kartu izin"
@@ -747,9 +858,48 @@ export default function PermitDetailPage() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold">{permit.title}</span>
-                <StatusBadge permit={permit} />
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1.5">
+                  <span className="font-semibold block">{permit.title}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge permit={permit} />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-blue-500/35 bg-blue-500/12 text-blue-700 dark:text-blue-300">
+                      <ShieldCheck className="w-3 h-3" strokeWidth={1.75} />
+                      VERIFIED L1 &amp; L2
+                    </span>
+                  </div>
+                </div>
+
+                {/* Offline Deterministic Verification QR Matrix */}
+                <div
+                  className="glass-subtle p-2 rounded-xl shrink-0 text-center"
+                  title={`Kode Verifikasi ${permit.id}`}
+                >
+                  <svg
+                    width="54"
+                    height="54"
+                    viewBox="0 0 9 9"
+                    className="text-slate-900 dark:text-slate-100"
+                    role="img"
+                    aria-label={`Kode verifikasi visual ${permit.id}`}
+                  >
+                    {qrMatrix.map((row, rIdx) =>
+                      row.map((filled, cIdx) =>
+                        filled ? (
+                          <rect
+                            key={`${rIdx}-${cIdx}`}
+                            x={cIdx}
+                            y={rIdx}
+                            width="0.92"
+                            height="0.92"
+                            rx="0.12"
+                            fill="currentColor"
+                          />
+                        ) : null
+                      )
+                    )}
+                  </svg>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 glass-subtle rounded-2xl p-4 text-xs">
@@ -798,6 +948,14 @@ export default function PermitDetailPage() {
                   </p>
                 </div>
               </div>
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Checklist Mitigasi K3 terpenuhi:{' '}
+                <strong>
+                  {permit.safetyChecklist.filter((c) => c.checked).length}/
+                  {permit.safetyChecklist.length} item
+                </strong>
+              </p>
             </div>
 
             <div className="flex justify-end gap-2 no-print">

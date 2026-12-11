@@ -7,7 +7,6 @@ import {
   Moon,
   Plus,
   RotateCcw,
-  Shield,
   Sun,
   X,
 } from 'lucide-react'
@@ -19,7 +18,6 @@ import GuideModal from './GuideModal'
 export default function Layout({ children }) {
   const {
     permits,
-    activeRole,
     activeRoleId,
     theme,
     toast,
@@ -35,14 +33,84 @@ export default function Layout({ children }) {
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-hidden">
-      {/* Ambient Decorative Orbs (Minimal Glassmorphism depth) */}
+      {/* Sculpted Ambient Waves & Glass Spheres so backdrop-filter refraction is clearly visible */}
       <div
         className="pointer-events-none fixed inset-0 overflow-hidden -z-10 no-print"
         aria-hidden="true"
       >
-        <div className="absolute -top-28 -left-24 w-80 h-80 rounded-full bg-blue-300/35 dark:bg-blue-600/15 blur-3xl" />
-        <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sky-200/40 dark:bg-sky-500/10 blur-3xl" />
-        <div className="absolute -bottom-28 left-1/3 w-80 h-80 rounded-full bg-white/50 dark:bg-indigo-500/10 blur-3xl" />
+        {/* Crisp-edged floating orb top-left */}
+        <div
+          className="absolute -top-20 -left-16 w-[340px] h-[340px] rounded-full blur-md"
+          style={{
+            background:
+              theme === 'dark'
+                ? 'radial-gradient(circle at 35% 35%, rgba(96, 165, 250, 0.55), rgba(30, 64, 175, 0.25) 60%, transparent 74%)'
+                : 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95), rgba(147, 197, 253, 0.65) 58%, transparent 74%)',
+          }}
+        />
+        {/* Secondary sphere mid-right */}
+        <div
+          className="absolute top-[22%] -right-20 w-[440px] h-[440px] rounded-full blur-xl"
+          style={{
+            background:
+              theme === 'dark'
+                ? 'radial-gradient(circle at 40% 40%, rgba(56, 189, 248, 0.38), rgba(37, 99, 235, 0.16) 55%, transparent 72%)'
+                : 'radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.9), rgba(96, 165, 250, 0.45) 56%, transparent 74%)',
+          }}
+        />
+        {/* Deep contrasting accent orb lower-left */}
+        <div
+          className="absolute -bottom-24 left-[18%] w-[460px] h-[460px] rounded-full blur-xl"
+          style={{
+            background:
+              theme === 'dark'
+                ? 'radial-gradient(circle, rgba(99, 102, 241, 0.34), rgba(15, 23, 42, 0.05) 62%, transparent 75%)'
+                : 'radial-gradient(circle, rgba(59, 130, 246, 0.36), rgba(191, 219, 254, 0.45) 55%, transparent 75%)',
+          }}
+        />
+        {/* Sculpted organic wave ribbons passing directly behind cards */}
+        <svg
+          className="absolute inset-0 w-full h-full"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="glass-wave-a" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop
+                offset="0%"
+                stopColor={theme === 'dark' ? '#3b82f6' : '#4f7fc0'}
+                stopOpacity={theme === 'dark' ? '0.42' : '0.32'}
+              />
+              <stop
+                offset="100%"
+                stopColor={theme === 'dark' ? '#0ea5e9' : '#ffffff'}
+                stopOpacity={theme === 'dark' ? '0.16' : '0.72'}
+              />
+            </linearGradient>
+            <linearGradient id="glass-wave-b" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop
+                offset="0%"
+                stopColor={theme === 'dark' ? '#6366f1' : '#ffffff'}
+                stopOpacity={theme === 'dark' ? '0.32' : '0.78'}
+              />
+              <stop
+                offset="100%"
+                stopColor={theme === 'dark' ? '#0284c7' : '#6495d1'}
+                stopOpacity={theme === 'dark' ? '0.12' : '0.28'}
+              />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-80,220 C260,80 540,380 920,190 C1180,60 1340,160 1520,90 L1520,440 C1230,560 920,310 590,470 C290,615 90,480 -80,600 Z"
+            fill="url(#glass-wave-a)"
+            style={{ filter: 'blur(12px)' }}
+          />
+          <path
+            d="M-60,590 C280,460 620,760 980,560 C1220,425 1380,510 1520,450 L1520,920 L-60,920 Z"
+            fill="url(#glass-wave-b)"
+            style={{ filter: 'blur(14px)' }}
+          />
+        </svg>
       </div>
 
       {/* Skip Link for Keyboard Accessibility */}
@@ -55,28 +123,20 @@ export default function Layout({ children }) {
 
       {/* Sticky Glass Topbar */}
       <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3 no-print">
-        <div className="max-w-7xl mx-auto glass-elevated rounded-2xl px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="max-w-7xl mx-auto glass-elevated rounded-2xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
           <div className="flex items-center justify-between gap-3">
             <Link
               to="/"
-              className="flex items-center gap-3 rounded-xl focus-ring pr-2"
+              className="flex items-center gap-2.5 rounded-xl focus-ring pr-2"
             >
-              <div className="w-10 h-10 rounded-xl glass-subtle flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <Shield className="w-5 h-5" strokeWidth={1.5} />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-base tracking-tight">
-                    SafeGate PTW
-                  </span>
-                  <span className="hidden sm:inline-block text-[10px] font-medium tracking-wider uppercase px-2 py-0.5 rounded-full glass-subtle text-slate-600 dark:text-slate-300">
-                    K3 Governance
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Clean. Calm. Clear.
-                </p>
-              </div>
+              <img
+                src={theme === 'dark' ? '/dark.png' : '/default.png'}
+                alt="Logo SafeGate PTW"
+                className="w-10 h-10 object-contain scale-115 shrink-0"
+              />
+              <span className="font-semibold text-base tracking-tight">
+                SafeGate PTW
+              </span>
             </Link>
 
             {/* Mobile Utility Buttons */}
@@ -87,7 +147,7 @@ export default function Layout({ children }) {
                 aria-label={
                   theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'
                 }
-                className="btn-glass p-2 min-h-[38px] rounded-xl focus-ring"
+                className="btn-glass p-2 min-h-[36px] rounded-xl focus-ring"
               >
                 {theme === 'dark' ? (
                   <Sun className="w-4 h-4" strokeWidth={1.5} />
@@ -99,7 +159,7 @@ export default function Layout({ children }) {
                 type="button"
                 onClick={() => setGuideOpen(true)}
                 aria-label="Panduan uji alur"
-                className="btn-glass p-2 min-h-[38px] rounded-xl focus-ring"
+                className="btn-glass p-2 min-h-[36px] rounded-xl focus-ring"
               >
                 <HelpCircle className="w-4 h-4" strokeWidth={1.5} />
               </button>
@@ -109,17 +169,12 @@ export default function Layout({ children }) {
           {/* Role Switcher + Actions */}
           <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
             <div className="flex items-center gap-2 flex-1 sm:flex-initial">
-              <label
-                htmlFor="role-switcher"
-                className="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:inline"
-              >
-                Peran Aktif:
-              </label>
               <select
                 id="role-switcher"
+                aria-label="Pilih peran aktif"
                 value={activeRoleId}
                 onChange={(e) => switchRole(e.target.value)}
-                className="glass-subtle rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus-ring cursor-pointer min-h-[40px] flex-1 sm:flex-initial"
+                className="glass-subtle rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium focus-ring cursor-pointer min-h-[38px] flex-1 sm:flex-initial"
               >
                 {ROLES.map((role) => (
                   <option
@@ -133,8 +188,8 @@ export default function Layout({ children }) {
               </select>
               {pendingCount > 0 && (
                 <span
-                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 whitespace-nowrap"
-                  title="Jumlah izin yang membutuhkan aksi peran ini"
+                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-600/18 text-blue-700 dark:text-blue-300 border border-blue-500/35 whitespace-nowrap"
+                  title="Izin yang menunggu aksi peran aktif"
                 >
                   {pendingCount} Tugas
                 </span>
@@ -152,11 +207,12 @@ export default function Layout({ children }) {
               <button
                 type="button"
                 onClick={resetDemoData}
-                title="Kembalikan data demo ke kondisi awal"
+                title="Reset data demo"
+                aria-label="Reset data demo"
                 className="btn-glass px-3 text-xs focus-ring"
               >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
-                <span className="hidden xl:inline">Reset Demo</span>
+                <span className="hidden xl:inline">Reset</span>
               </button>
 
               <button
@@ -165,7 +221,7 @@ export default function Layout({ children }) {
                 className="hidden lg:inline-flex btn-glass px-3 text-xs focus-ring"
               >
                 <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
-                <span>Panduan Uji</span>
+                <span>Panduan</span>
               </button>
 
               <button
@@ -185,26 +241,16 @@ export default function Layout({ children }) {
             </div>
           </div>
         </div>
-
-        {/* Role Context Strip */}
-        <div className="max-w-7xl mx-auto mt-2 px-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-          <p className="truncate">
-            <span className="font-medium text-slate-800 dark:text-slate-200">
-              {activeRole.label}:
-            </span>{' '}
-            {activeRole.description}
-          </p>
-        </div>
       </header>
 
       {/* Main Content */}
-      <main id="main-content" className="flex-1 px-3 sm:px-6 py-5 sm:py-7">
+      <main id="main-content" className="flex-1 px-3 sm:px-6 py-4 sm:py-5">
         <div className="max-w-7xl mx-auto">{children}</div>
       </main>
 
       {/* Footer */}
-      <footer className="px-4 py-5 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
-        SafeGate PTW • Portal Tata Kelola Izin Kerja Berisiko &amp; Kepatuhan K3 • AXIS 2026
+      <footer className="px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+        SafeGate PTW • AXIS 2026
       </footer>
 
       {/* Toast Notification */}

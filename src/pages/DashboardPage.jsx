@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  FilePlus2,
   MapPin,
   Search,
   ShieldCheck,
@@ -22,7 +21,7 @@ import {
 } from '../utils/permitUtils'
 
 export default function DashboardPage() {
-  const { permits, activeRoleId } = useApp()
+  const { permits } = useApp()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [hazardFilter, setHazardFilter] = useState('ALL')
@@ -40,33 +39,29 @@ export default function DashboardPage() {
 
     return [
       {
-        label: 'Izin Kerja Aktif',
+        label: 'Izin Aktif',
         value: active,
-        hint: 'Sedang berlangsung',
         Icon: CheckCircle2,
         tone: 'text-emerald-600 dark:text-emerald-400',
         filterStatus: 'APPROVED_ACTIVE',
       },
       {
-        label: 'Menunggu Verifikasi K3',
+        label: 'Menunggu K3',
         value: pendingHse,
-        hint: 'Antrean Level 1 (HSE)',
         Icon: ShieldCheck,
         tone: 'text-sky-600 dark:text-sky-400',
         filterStatus: 'PENDING_HSE',
       },
       {
-        label: 'Menunggu ACC Manajer',
+        label: 'Menunggu Manajer',
         value: pendingManager,
-        hint: 'Antrean Level 2 (Final)',
         Icon: Clock,
         tone: 'text-indigo-600 dark:text-indigo-400',
         filterStatus: 'PENDING_MANAGER',
       },
       {
-        label: 'Revisi / Ditangguhkan',
+        label: 'Revisi / Suspend',
         value: attention,
-        hint: 'Butuh tindak lanjut',
         Icon: AlertTriangle,
         tone: 'text-amber-600 dark:text-amber-400',
         filterStatus: 'REVISION_REQUIRED',
@@ -113,45 +108,13 @@ export default function DashboardPage() {
   }, [permits])
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="glass-card rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium tracking-wider uppercase text-blue-600 dark:text-blue-400">
-            Dashboard Tata Kelola &amp; Kepatuhan K3
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-            Pemantauan Izin Kerja Berisiko (Permit-to-Work)
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
-            Pantau alur persetujuan berjenjang antara Pelaksana, Petugas K3
-            (HSE), dan Manajer Area secara transparan beserta deteksi konflik
-            zona kerja.
-          </p>
-        </div>
-
-        {activeRoleId === 'APPLICANT' ? (
-          <Link to="/permits/new" className="btn-primary focus-ring shrink-0">
-            <FilePlus2 className="w-4 h-4" strokeWidth={1.5} />
-            <span>Ajukan Izin Baru</span>
-          </Link>
-        ) : (
-          <div className="glass-subtle rounded-2xl px-4 py-3 text-xs text-slate-600 dark:text-slate-300 shrink-0 max-w-xs">
-            Ingin mencoba membuat izin baru? Ganti peran di header ke{' '}
-            <strong className="text-slate-900 dark:text-white">
-              Pelaksana / Teknisi
-            </strong>
-            .
-          </div>
-        )}
-      </section>
-
+    <div className="space-y-4 sm:space-y-5">
       {/* 4 KPI Cards */}
       <section
         aria-label="Ringkasan status izin kerja"
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
-        {kpis.map(({ label, value, hint, Icon, tone, filterStatus }) => {
+        {kpis.map(({ label, value, Icon, tone, filterStatus }) => {
           const isSelected = statusFilter === filterStatus
           return (
             <button
@@ -163,24 +126,21 @@ export default function DashboardPage() {
                 )
               }
               className={`text-left glass-card-interactive rounded-3xl p-4 sm:p-5 focus-ring cursor-pointer ${
-                isSelected ? 'ring-2 ring-blue-500/70' : ''
+                isSelected ? 'ring-2 ring-blue-500/80' : ''
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {label}
                 </span>
                 <div
-                  className={`w-9 h-9 rounded-xl glass-subtle flex items-center justify-center ${tone}`}
+                  className={`w-8 h-8 rounded-xl glass-subtle flex items-center justify-center ${tone}`}
                 >
                   <Icon className="w-4 h-4" strokeWidth={1.5} />
                 </div>
               </div>
-              <p className="text-3xl sm:text-4xl font-light tracking-tight mt-3 tabular-nums">
+              <p className="text-3xl sm:text-4xl font-light tracking-tight mt-2 tabular-nums">
                 {value}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {hint}
               </p>
             </button>
           )
@@ -188,28 +148,21 @@ export default function DashboardPage() {
       </section>
 
       {/* Zone Safety Overview */}
-      <section className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-medium">
-              Pemantauan Zona Fasilitas (Zone Safety Matrix)
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Klik zona untuk menyaring daftar izin di lokasi tersebut.
-            </p>
-          </div>
+      <section className="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm sm:text-base font-medium">Zona Fasilitas</h2>
           {zoneFilter !== 'ALL' && (
             <button
               type="button"
               onClick={() => setZoneFilter('ALL')}
-              className="btn-glass text-xs min-h-[34px] px-3 self-start focus-ring"
+              className="btn-glass text-xs min-h-[32px] px-3 focus-ring"
             >
-              Tampilkan Semua Zona
+              Semua Zona
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
           {zoneSummary.map((zone) => {
             const active = zoneFilter === zone.id
             return (
@@ -219,38 +172,38 @@ export default function DashboardPage() {
                 onClick={() =>
                   setZoneFilter((prev) => (prev === zone.id ? 'ALL' : zone.id))
                 }
-                className={`text-left glass-subtle rounded-2xl p-3.5 transition-all hover:bg-white/60 dark:hover:bg-slate-800/70 focus-ring cursor-pointer ${
+                className={`text-left glass-subtle rounded-2xl p-3.5 transition-all hover:bg-white/60 dark:hover:bg-slate-800/75 focus-ring cursor-pointer ${
                   active ? 'ring-2 ring-blue-500/80' : ''
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <MapPin
-                    className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"
                     strokeWidth={1.5}
                   />
                   {zone.hasConflict ? (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
-                      Konflik Jadwal
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-500/18 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                      Konflik
                     </span>
                   ) : zone.activeCount > 0 ? (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                       {zone.activeCount} Aktif
                     </span>
                   ) : (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-500/12 text-slate-600 dark:text-slate-400">
                       Aman
                     </span>
                   )}
                 </div>
-                <p className="font-medium text-sm mt-2.5 leading-snug">
+                <p className="font-medium text-sm mt-2 leading-snug">
                   {zone.name}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {zone.riskNote}
                 </p>
                 {zone.pendingCount > 0 && (
-                  <p className="text-[11px] text-sky-700 dark:text-sky-300 mt-1.5 font-medium">
-                    {zone.pendingCount} dalam antrean review
+                  <p className="text-[11px] text-sky-700 dark:text-sky-300 mt-1 font-medium">
+                    {zone.pendingCount} antrean
                   </p>
                 )}
               </button>
@@ -260,20 +213,14 @@ export default function DashboardPage() {
       </section>
 
       {/* Filter & Permit List */}
-      <section className="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+      <section className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base sm:text-lg font-medium">
-              Daftar Pengajuan Izin Kerja ({filteredPermits.length})
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Pilih berkas untuk meninjau checklist K3, status berjenjang, atau
-              melakukan tindakan approval.
-            </p>
-          </div>
+          <h2 className="text-sm sm:text-base font-medium">
+            Daftar Izin Kerja ({filteredPermits.length})
+          </h2>
 
           {/* Search & Filters */}
-          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2">
             <div className="relative min-w-[220px]">
               <Search
                 className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -285,7 +232,7 @@ export default function DashboardPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari kode PTW, judul, pelaksana..."
                 aria-label="Cari izin kerja"
-                className="glass-subtle w-full rounded-xl pl-10 pr-3.5 py-2 text-sm focus-ring min-h-[40px]"
+                className="glass-subtle w-full rounded-xl pl-10 pr-3.5 py-1.5 text-sm focus-ring min-h-[38px]"
               />
             </div>
 
@@ -293,7 +240,7 @@ export default function DashboardPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter berdasarkan status"
-              className="glass-subtle rounded-xl px-3 py-2 text-sm focus-ring min-h-[40px] cursor-pointer"
+              className="glass-subtle rounded-xl px-3 py-1.5 text-sm focus-ring min-h-[38px] cursor-pointer"
             >
               <option value="ALL" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                 Semua Status
@@ -313,10 +260,10 @@ export default function DashboardPage() {
               value={hazardFilter}
               onChange={(e) => setHazardFilter(e.target.value)}
               aria-label="Filter berdasarkan kategori bahaya"
-              className="glass-subtle rounded-xl px-3 py-2 text-sm focus-ring min-h-[40px] cursor-pointer"
+              className="glass-subtle rounded-xl px-3 py-1.5 text-sm focus-ring min-h-[38px] cursor-pointer"
             >
               <option value="ALL" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-                Semua Kategori Bahaya
+                Semua Kategori
               </option>
               {Object.values(HAZARD_CATEGORIES).map((cat) => (
                 <option
@@ -332,9 +279,9 @@ export default function DashboardPage() {
         </div>
 
         {filteredPermits.length === 0 ? (
-          <div className="glass-subtle rounded-2xl p-8 text-center space-y-2">
+          <div className="glass-subtle rounded-2xl p-6 text-center space-y-2">
             <p className="font-medium text-sm">
-              Tidak ada berkas izin kerja yang sesuai filter.
+              Tidak ada izin kerja sesuai filter.
             </p>
             <button
               type="button"
@@ -355,13 +302,13 @@ export default function DashboardPage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-300/40 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-slate-400">
-                    <th className="py-3 pr-4">Kode PTW</th>
-                    <th className="py-3 pr-4">Pekerjaan &amp; Zona</th>
-                    <th className="py-3 pr-4">Kategori Bahaya</th>
-                    <th className="py-3 pr-4">Pelaksana &amp; Jadwal</th>
-                    <th className="py-3 pr-4">Status</th>
-                    <th className="py-3 text-right">Aksi</th>
+                  <tr className="border-b border-slate-300/40 dark:border-white/12 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <th className="py-2.5 pr-4">Kode</th>
+                    <th className="py-2.5 pr-4">Pekerjaan &amp; Zona</th>
+                    <th className="py-2.5 pr-4">Kategori</th>
+                    <th className="py-2.5 pr-4">Pelaksana &amp; Jadwal</th>
+                    <th className="py-2.5 pr-4">Status</th>
+                    <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-300/30 dark:divide-white/10 text-sm">
@@ -370,14 +317,14 @@ export default function DashboardPage() {
                     return (
                       <tr
                         key={permit.id}
-                        className="hover:bg-white/35 dark:hover:bg-white/5 transition-colors"
+                        className="hover:bg-white/35 dark:hover:bg-white/6 transition-colors"
                       >
-                        <td className="py-3.5 pr-4 align-top whitespace-nowrap">
+                        <td className="py-3 pr-4 align-top whitespace-nowrap">
                           <span className="font-mono text-xs font-medium px-2 py-1 rounded-lg glass-subtle">
                             {permit.id}
                           </span>
                         </td>
-                        <td className="py-3.5 pr-4 align-top max-w-xs">
+                        <td className="py-3 pr-4 align-top max-w-xs">
                           <Link
                             to={`/permits/${permit.id}`}
                             className="font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors focus-ring rounded"
@@ -392,32 +339,32 @@ export default function DashboardPage() {
                             {conflicts.length > 0 && (
                               <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-medium">
                                 <AlertTriangle className="w-3 h-3" strokeWidth={1.5} />
-                                Konflik Jadwal ({conflicts.length})
+                                Konflik ({conflicts.length})
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 pr-4 align-top whitespace-nowrap">
+                        <td className="py-3 pr-4 align-top whitespace-nowrap">
                           <HazardBadge categoryId={permit.hazardCategory} compact />
                         </td>
-                        <td className="py-3.5 pr-4 align-top text-xs text-slate-600 dark:text-slate-300">
+                        <td className="py-3 pr-4 align-top text-xs text-slate-600 dark:text-slate-300">
                           <p className="font-medium text-slate-800 dark:text-slate-200 inline-flex items-center gap-1">
                             <Users className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-                            {permit.applicantName} ({permit.teamCount} org)
+                            {permit.applicantName} ({permit.teamCount})
                           </p>
                           <p className="mt-0.5 text-slate-500 dark:text-slate-400">
                             {formatDateTimeID(permit.startTime)}
                           </p>
                         </td>
-                        <td className="py-3.5 pr-4 align-top">
+                        <td className="py-3 pr-4 align-top">
                           <StatusBadge permit={permit} />
                         </td>
-                        <td className="py-3.5 align-top text-right whitespace-nowrap">
+                        <td className="py-3 align-top text-right whitespace-nowrap">
                           <Link
                             to={`/permits/${permit.id}`}
-                            className="btn-glass text-xs min-h-[34px] px-3 focus-ring"
+                            className="btn-glass text-xs min-h-[32px] px-3 focus-ring"
                           >
-                            <span>Detail</span>
+                            <span>Buka</span>
                             <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </Link>
                         </td>
@@ -435,7 +382,7 @@ export default function DashboardPage() {
                 return (
                   <article
                     key={permit.id}
-                    className="glass-subtle rounded-2xl p-4 space-y-3"
+                    className="glass-subtle rounded-2xl p-4 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-mono text-xs font-medium px-2 py-0.5 rounded-lg glass-card">
@@ -454,7 +401,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <HazardBadge categoryId={permit.hazardCategory} compact />
                       {conflicts.length > 0 && (
                         <span className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 font-medium">
@@ -470,7 +417,7 @@ export default function DashboardPage() {
                       </span>
                       <Link
                         to={`/permits/${permit.id}`}
-                        className="btn-primary text-xs min-h-[34px] px-3 focus-ring"
+                        className="btn-primary text-xs min-h-[32px] px-3 focus-ring"
                       >
                         Buka
                       </Link>

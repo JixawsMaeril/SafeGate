@@ -3,7 +3,7 @@ import { INITIAL_PERMITS, ROLES, ZONES } from '../data/seedData'
 import { generatePermitId } from '../utils/permitUtils'
 
 const STORAGE_KEYS = {
-  PERMITS: 'safegate_ptw_permits_v1',
+  PERMITS: 'safegate_ptw_permits_v2',
   ROLE: 'safegate_ptw_role_v1',
   THEME: 'safegate_ptw_theme_v1',
 }

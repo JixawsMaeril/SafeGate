@@ -3,49 +3,41 @@ import { HAZARD_CATEGORIES } from '../data/seedData'
 export const STATUS_META = {
   DRAFT: {
     label: 'Draft',
-    dotClass: 'bg-slate-400',
     pillClass:
       'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-400/30',
   },
   PENDING_HSE: {
     label: 'Menunggu K3 (HSE)',
-    dotClass: 'bg-sky-500',
     pillClass:
       'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30',
   },
   PENDING_MANAGER: {
     label: 'Menunggu Manajer',
-    dotClass: 'bg-indigo-500',
     pillClass:
       'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border-indigo-500/30',
   },
   REVISION_REQUIRED: {
     label: 'Perlu Revisi',
-    dotClass: 'bg-amber-500',
     pillClass:
       'bg-amber-500/18 text-amber-900 dark:text-amber-300 border-amber-500/35',
   },
   APPROVED_ACTIVE: {
     label: 'Izin Aktif',
-    dotClass: 'bg-emerald-500',
     pillClass:
       'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
   },
   CLOSED: {
     label: 'Selesai / Ditutup',
-    dotClass: 'bg-slate-500',
     pillClass:
       'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-400/30',
   },
   REJECTED: {
     label: 'Ditolak',
-    dotClass: 'bg-rose-500',
     pillClass:
       'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
   },
   SUSPENDED: {
     label: 'Ditangguhkan (Darurat)',
-    dotClass: 'bg-rose-600',
     pillClass:
       'bg-rose-500/20 text-rose-900 dark:text-rose-200 border-rose-500/40',
   },
@@ -60,6 +52,7 @@ export const ACTION_LABELS = {
   REQUEST_REVISION: 'Meminta Revisi Berkas',
   REJECTED: 'Menolak Izin Kerja',
   SUSPENDED: 'Menghentikan Darurat (Suspend)',
+  REINSTATED: 'Mencabut Suspend (Mengaktifkan Kembali)',
   CLOSED: 'Menutup Izin Kerja',
 }
 
@@ -136,4 +129,38 @@ export function countPendingTasksForRole(roleId, permits) {
     ).length
   }
   return 0
+}
+
+export function generateVerificationMatrix(seedText, size = 9) {
+  let hash = 2166136261
+  const text = String(seedText || 'PTW')
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+
+  const cells = []
+  for (let r = 0; r < size; r += 1) {
+    const row = []
+    for (let c = 0; c < size; c += 1) {
+      const inTopLeftFinder = r < 3 && c < 3
+      const inTopRightFinder = r < 3 && c >= size - 3
+      const inBottomLeftFinder = r >= size - 3 && c < 3
+
+      if (inTopLeftFinder || inTopRightFinder || inBottomLeftFinder) {
+        const localR = r >= size - 3 ? r - (size - 3) : r
+        const localC = c >= size - 3 ? c - (size - 3) : c
+        const isBorder =
+          localR === 0 || localR === 2 || localC === 0 || localC === 2
+        const isCenter = localR === 1 && localC === 1
+        row.push(isBorder || isCenter)
+      } else {
+        hash ^= (r * 31 + c * 17) & 0xff
+        hash = Math.imul(hash, 16777619)
+        row.push((hash >>> 0) % 2 === 0)
+      }
+    }
+    cells.push(row)
+  }
+  return cells
 }

@@ -53,6 +53,9 @@ export default function PermitFormPage() {
         startTime: existing.startTime,
         endTime: existing.endTime,
         safetyChecklist: existing.safetyChecklist,
+        safetyDeclaration: Boolean(
+          existing.safetyDeclaration ?? existing.status !== 'DRAFT'
+        ),
       }
     }
     const defaults = getDefaultTimes()
@@ -67,6 +70,7 @@ export default function PermitFormPage() {
       startTime: defaults.startTime,
       endTime: defaults.endTime,
       safetyChecklist: buildDefaultChecklist('hot_work'),
+      safetyDeclaration: false,
     }
   })
 
@@ -149,6 +153,13 @@ export default function PermitFormPage() {
       })
       return false
     }
+    if (!form.safetyDeclaration) {
+      setErrors({
+        declaration:
+          'Harap centang pernyataan kepatuhan keselamatan (Safety Declaration).',
+      })
+      return false
+    }
     setErrors({})
     return true
   }
@@ -209,18 +220,12 @@ export default function PermitFormPage() {
 
       {/* Stepper Header */}
       <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
-              {isEditMode
-                ? 'Perbarui Pengajuan Permit-to-Work'
-                : 'Formulir Pengajuan Permit-to-Work'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Lengkapi informasi pekerjaan dan mitigasi bahaya sebelum diajukan
-              ke Petugas K3 (HSE).
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">
+            {isEditMode
+              ? 'Perbarui Pengajuan PTW'
+              : 'Pengajuan Permit-to-Work'}
+          </h1>
         </div>
 
         <nav aria-label="Tahapan formulir" className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -526,15 +531,9 @@ export default function PermitFormPage() {
       {step === 2 && (
         <section className="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-medium">
-                Checklist Mitigasi Bahaya &amp; APD
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Daftar periksa disesuaikan otomatis berdasarkan kategori risiko
-                yang dipilih.
-              </p>
-            </div>
+            <h2 className="text-base sm:text-lg font-medium">
+              Checklist Mitigasi Bahaya &amp; APD
+            </h2>
             <HazardBadge categoryId={form.hazardCategory} />
           </div>
 
@@ -579,6 +578,40 @@ export default function PermitFormPage() {
             </p>
           )}
 
+          {/* Safety Declaration Checkbox */}
+          <div className="pt-2 border-t border-slate-300/35 dark:border-white/10 space-y-2">
+            <label
+              className={`glass-subtle rounded-2xl p-4 flex items-start gap-3 cursor-pointer transition-colors ${
+                form.safetyDeclaration ? 'ring-1 ring-blue-500/50' : ''
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={form.safetyDeclaration}
+                onChange={(e) => {
+                  setForm((p) => ({ ...p, safetyDeclaration: e.target.checked }))
+                  setErrors((p) => ({ ...p, declaration: undefined }))
+                }}
+                aria-invalid={Boolean(errors.declaration)}
+                className="mt-0.5 w-4 h-4 rounded accent-blue-600 focus-ring cursor-pointer"
+              />
+              <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                <strong>Deklarasi Kepatuhan K3 (Safety Declaration):</strong> Saya
+                menyatakan seluruh mitigasi bahaya di atas telah disiapkan dengan
+                benar dan seluruh pekerja wajib mematuhi prosedur keselamatan
+                selama pekerjaan berlangsung.
+              </span>
+            </label>
+            {errors.declaration && (
+              <p
+                role="alert"
+                className="text-xs font-medium text-rose-600 dark:text-rose-400"
+              >
+                {errors.declaration}
+              </p>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="button"
@@ -603,15 +636,9 @@ export default function PermitFormPage() {
       {/* Step 3: Summary & Submit */}
       {step === 3 && (
         <section className="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
-          <div>
-            <h2 className="text-lg font-medium">
-              Konfirmasi &amp; Ringkasan Pengajuan
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Pastikan seluruh informasi sudah akurat sebelum dikirim ke antrean
-              verifikasi Level 1 (Petugas K3).
-            </p>
-          </div>
+          <h2 className="text-base sm:text-lg font-medium">
+            Ringkasan Pengajuan
+          </h2>
 
           <div className="glass-subtle rounded-2xl p-4 sm:p-5 space-y-3 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -667,6 +694,11 @@ export default function PermitFormPage() {
                 </li>
               ))}
             </ul>
+            <p className="text-xs pt-2 border-t border-slate-300/30 dark:border-white/10 text-emerald-700 dark:text-emerald-300 font-medium">
+              {form.safetyDeclaration
+                ? '✓ Deklarasi kepatuhan K3 telah disetujui pelaksana.'
+                : 'Belum menyetujui deklarasi kepatuhan K3 (hanya bisa disimpan sebagai Draft).'}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
