@@ -8,7 +8,7 @@ export default function StatusBadge({ permit, statusOverride }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <span
-        className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border backdrop-blur-md ${meta.pillClass}`}
+        className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${meta.pillClass}`}
       >
         {meta.label}
       </span>

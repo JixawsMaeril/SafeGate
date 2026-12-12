@@ -27,7 +27,7 @@ export default function HazardBadge({ categoryId, compact = false }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium border backdrop-blur-sm ${style.badge}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium border ${style.badge}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
       <span>{compact ? category.shortLabel : category.label}</span>

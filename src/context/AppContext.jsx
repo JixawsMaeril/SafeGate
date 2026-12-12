@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { INITIAL_PERMITS, ROLES, ZONES } from '../data/seedData'
 import { generatePermitId } from '../utils/permitUtils'
 import { AppContext } from './appContextObject'
@@ -42,6 +43,15 @@ function loadTheme() {
   return 'light'
 }
 
+function applyThemeClass(nextTheme) {
+  const root = document.documentElement
+  if (nextTheme === 'dark') {
+    root.classList.add('dark')
+  } else {
+    root.classList.remove('dark')
+  }
+}
+
 export function AppProvider({ children }) {
   const [permits, setPermits] = useState(loadPermits)
   const [activeRoleId, setActiveRoleId] = useState(loadRole)
@@ -65,12 +75,7 @@ export function AppProvider({ children }) {
   }, [activeRoleId])
 
   useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
+    applyThemeClass(theme)
     try {
       localStorage.setItem(STORAGE_KEYS.THEME, theme)
     } catch {
@@ -88,8 +93,54 @@ export function AppProvider({ children }) {
     }, 3600)
   }
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = async (event) => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (
+      typeof document.startViewTransition !== 'function' ||
+      prefersReducedMotion
+    ) {
+      setTheme(nextTheme)
+      return
+    }
+
+    const rect = event?.currentTarget?.getBoundingClientRect?.()
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2
+    const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    )
+
+    try {
+      const transition = document.startViewTransition(() => {
+        applyThemeClass(nextTheme)
+        flushSync(() => {
+          setTheme(nextTheme)
+        })
+      })
+
+      await transition.ready
+
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 380,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      )
+    } catch {
+      setTheme(nextTheme)
+    }
   }
 
   const switchRole = (roleId) => {

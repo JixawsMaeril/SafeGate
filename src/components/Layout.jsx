@@ -103,12 +103,10 @@ export default function Layout({ children }) {
           <path
             d="M-80,220 C260,80 540,380 920,190 C1180,60 1340,160 1520,90 L1520,440 C1230,560 920,310 590,470 C290,615 90,480 -80,600 Z"
             fill="url(#glass-wave-a)"
-            style={{ filter: 'blur(12px)' }}
           />
           <path
             d="M-60,590 C280,460 620,760 980,560 C1220,425 1380,510 1520,450 L1520,920 L-60,920 Z"
             fill="url(#glass-wave-b)"
-            style={{ filter: 'blur(14px)' }}
           />
         </svg>
       </div>
